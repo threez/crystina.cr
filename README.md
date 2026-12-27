@@ -20,7 +20,7 @@ Add to your `shard.yml`:
 ```yaml
 dependencies:
   crystina:
-    github: threez/crystina
+    github: threez/crystina.cr
     version: ~> 1.0
 ```
 
@@ -196,9 +196,9 @@ abstract_def "call", [param("ctx", "Context")], "Nil"
 Three overloads cover the common cases:
 
 ```crystal
-assign "@name", "name"          # @name = name
-assign "@count", 0              # @count = 0
-assign("result") { line "42" }  # result = 42  (block must be single-line)
+assign "@name", "name"                    # @name = name
+assign "@count", 0                        # @count = 0
+assign("result") { |rhs| rhs.line "42" }  # result = 42  (block must be single-line)
 ```
 
 `assign(target)` returns an `AssignmentBuilder` for richer right-hand sides:
@@ -210,7 +210,7 @@ assign("value").method_call("parse", "input")
 assign("value").method_call(:parse, "input")
 # value = parse input   (Symbol → bare call, no parens)
 
-assign("status").if_block("ok?") { line "\"ready\"" }
+assign("status").if_block("ok?") { |body| body.line "\"ready\"" }
 # status = if ok?
 #   "ready"
 # end
@@ -292,15 +292,16 @@ end
 ## Rescue blocks
 
 `rescue_block` wraps a `begin … rescue … end` construct. The block receives a
-`RescueBlockBuilder`:
+`RescueBlockBuilder`, whose methods pass the body builder as an explicit block
+argument:
 
 ```crystal
 rescue_block "begin" do |rb|
-  rb.body do
-    line "risky_call"
+  rb.body do |body|
+    body.line "risky_call"
   end
-  rb.rescue_clause(:ex, "IO::Error") do
-    raise_ex "RuntimeError.new(ex.message)"
+  rb.rescue_clause(:ex, "IO::Error") do |clause|
+    clause.raise_ex "RuntimeError.new(ex.message)"
   end
 end
 # begin

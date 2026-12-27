@@ -6,7 +6,7 @@ module Crystina
     def initialize(@node : RescueBlock)
     end
 
-    # Defines the guarded body; yields a builder with DSL methods unqualified.
+    # Defines the guarded body; the block receives the body builder as an explicit parameter.
     def body(&block : Builder ->) : self
       child = Builder.new
       block.call(child)
@@ -14,7 +14,7 @@ module Crystina
       self
     end
 
-    # Adds a `rescue var : Type` clause; yields the handler body builder with DSL methods unqualified.
+    # Adds a `rescue var : Type` clause; the block receives the handler body builder as an explicit parameter.
     def rescue_clause(var : Symbol, type : String, &block : Builder ->) : self
       child = Builder.new
       block.call(child)
