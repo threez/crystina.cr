@@ -37,6 +37,18 @@ describe Crystina do
       C::Comment.new("hello").render(io, 1)
       io.to_s.should eq("  # hello\n")
     end
+
+    it "prefixes every line of a multi-line text" do
+      io = IO::Memory.new
+      C::Comment.new("first\n\nexit 1").render(io, 1)
+      io.to_s.should eq("  # first\n  #\n  # exit 1\n")
+      C::Comment.new("first\r\nsecond\n", wrap: false).to_s.should eq("# first\n# second\n")
+    end
+
+    it "wraps each line of a multi-line text on its own" do
+      C::Comment.new("a " * 50 + "\nb", wrap: true).to_s
+        .should eq("# #{("a " * 39).rstrip}\n# #{("a " * 11).rstrip}\n# b\n")
+    end
   end
 
   describe "Sequence" do
@@ -338,6 +350,12 @@ describe Crystina do
           case_bldr.else_clause { line "0" }
         end
       end.to_s.should eq("case value\nwhen \"a\" then 1\nelse          0\nend\n")
+    end
+
+    it "case_when — with else only" do
+      C.build do
+        case_when("value", &.else_clause { line "0" })
+      end.to_s.should eq("case value\nelse       0\nend\n")
     end
 
     it "case_when nested indentation" do

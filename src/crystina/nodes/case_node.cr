@@ -29,7 +29,7 @@ module Crystina
       io << spaces << (@lhs ? "#{@lhs} = case " : "case ") << @expr << "\n"
 
       if all_single && else_single
-        max_val_len = @when_branches.max_of { |(val, _)| val.size }
+        max_val_len = @when_branches.max_of? { |(val, _)| val.size } || 0
         when_prefix = "when ".size + max_val_len + " then ".size
         @when_branches.each do |(val, body)|
           if sl = body.single_line

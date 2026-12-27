@@ -15,10 +15,17 @@ module Crystina
                     when true  then true
                     else            false
                     end
-      if should_wrap && @text.size > MAX_LINE - prefix.size
-        wrap_text(@text, prefix, io)
-      else
-        io << prefix << @text << "\n"
+      return io << prefix << "\n" if @text.empty?
+
+      # Every line needs its own prefix, or the rest of the text becomes code.
+      @text.each_line do |text|
+        if text.blank?
+          io << prefix.rstrip << "\n"
+        elsif should_wrap && text.size > MAX_LINE - prefix.size
+          wrap_text(text, prefix, io)
+        else
+          io << prefix << text << "\n"
+        end
       end
     end
 
